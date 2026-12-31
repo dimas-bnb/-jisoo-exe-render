@@ -637,6 +637,15 @@ def resolve_audio(job_path, rel):
     for base in (Path.cwd(), job_path.parent, job_path.parent.parent):
         cand = base / rel
         if cand.exists():
+            if cand.suffix == ".b64":
+                # Audio disimpan base64 teks agar bisa di-push lewat
+                # connector yang hanya menerima UTF-8.
+                import base64
+                import tempfile
+                raw = base64.b64decode(cand.read_text(encoding="ascii"))
+                tmp = Path(tempfile.mkdtemp()) / cand.name[:-4]
+                tmp.write_bytes(raw)
+                return tmp
             return cand
     return None
 
