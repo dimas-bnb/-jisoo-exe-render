@@ -125,8 +125,7 @@ Patokan naskah: ±130 kata narasi ≈ 60 detik pada kecepatan TTS umum
 ├── jobs/
 │   └── contoh.json                # job tes gaya diorama 3 tahap 15 detik, tanpa audio
 ├── assets/                        # MP3 narasi per adegan: assets/<job>/adegan-XX.mp3
-├── skills/
-│   └── github_actions_narrated_video/SKILL.md   # skill untuk agent AI
+├── skills/                        # 12 skill untuk agent AI (daftar di bawah)
 └── out/                           # hasil render lokal (tidak di-commit)
 ```
 
@@ -144,11 +143,31 @@ ffprobe out/contoh.mp4
 
 ## Skill untuk agent
 
-`skills/github_actions_narrated_video/SKILL.md` adalah playbook untuk
-agent AI yang memakai repo ini: urutan kerja naskah → voice terukur →
-JSON job → push → verifikasi artifact → QA frame pembuka. Salin folder
-skill itu ke tempat skill agent kamu, atau tunjuk agent membaca file
-itu sebelum render.
+Folder `skills/` berisi 12 playbook untuk agent AI. Salin folder skill
+yang kamu butuhkan ke tempat skill agent kamu, atau tunjuk agent
+membaca file `SKILL.md`-nya sebelum bekerja. Semua versi di repo ini
+sudah digenerikkan (tanpa akun/nama pribadi) — sesuaikan aturan mainnya
+dengan channel dan persetujuanmu sendiri.
+
+| Skill | Kegunaan singkat |
+|---|---|
+| `github_actions_narrated_video` | Playbook utama repo ini: naskah → voice terukur → JSON job → push → verifikasi artifact → QA |
+| `faceless_youtube_playbook` | Strategi channel Shorts narasi: satu pertanyaan per video, hook/rehook, evaluasi retention/CTR, guard konten berulang |
+| `remotion_narrated_shorts` | Template Remotion per-scene JSON sebagai alternatif renderer (bukan skill resmi Remotion) |
+| `ai-antigravity-clipping-skill` | Potong video panjang jadi Shorts vertikal: mode range persis atau scoring momen, caption per kata, QA crop |
+| `short_video_edit_qa` | Checklist QA edit video pendek: frame pembuka rapat, field brief persis, kontras caption, transkrip file final |
+| `saved_voice_identity_check` | Identifikasi voice yang sudah disimpan/dikunci sebelum minta setup TTS eksternal |
+| `generated_image_detail_check` | Cek detail gambar hasil generate/edit terhadap daftar koreksi, crop region, jangan klaim beres tanpa inspeksi |
+| `muse-video` | Pra-produksi video AI: konsep, naskah, storyboard, art direction, prompt siap model (tanpa render/generate) |
+| `social_publishing_session_preflight` | Preflight posting terjadwal: brief live, sesi login, egress, kuota submit, verifikasi perangkat, audit duplikat |
+| `social_performance_baseline_audit` | Audit performa akun reach kecil: baseline terkontaminasi, denominator rate, geografi audiens |
+| `agent_bounty_quota_submissions` | Sweep bounty agent: verifikasi scope limit/kuota, ranking hadiah-deadline, self-test, secret hygiene bundle |
+| `trading_competition_bot_reliability` | Bot kompetisi trading yang tahan VM/proxy restart: pacing target, cap risiko, rekonsiliasi API |
+
+Catatan: `ai-antigravity-clipping-skill` dan `muse-video` menyebut
+file pendukung (`scripts/`, `references/`) dari paket aslinya yang
+tidak ikut disertakan di repo ini — `SKILL.md`-nya tetap berguna
+sebagai metode, tapi perintah script-nya butuh paket lengkapnya.
 
 ## Lisensi
 
