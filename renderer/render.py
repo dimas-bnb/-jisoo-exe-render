@@ -387,6 +387,8 @@ def draw_object(d, obj, slot, lt, t, accent, delay):
     if p <= 0:
         return
     s = max(0.01, ease_back((lt - delay) / 0.55))
+    if s < 0.2:
+        return  # terlalu kecil, geometri objek belum valid
     cx = lerp(-220 if side < 0 else W + 220, cx_end, p)
     tipe, label, baris = obj["tipe"], obj["label"], obj["baris"]
     if tipe == "kubus":
@@ -394,12 +396,12 @@ def draw_object(d, obj, slot, lt, t, accent, delay):
     elif tipe == "folder":
         fw, fh = 215 * s, 145 * s
         fy = cy + bob
-        d.rounded_rectangle([cx - fw / 2, fy - fh / 2 + 16, cx + fw / 2, fy + fh / 2],
-                            radius=16, fill=mix((26, 38, 56), accent, 0.5),
+        d.rounded_rectangle([cx - fw / 2, fy - fh / 2 + 16 * s, cx + fw / 2, fy + fh / 2],
+                            radius=max(1, int(16 * s)), fill=mix((26, 38, 56), accent, 0.5),
                             outline=accent, width=3)
         d.rounded_rectangle([cx - fw / 2, fy - fh / 2,
-                             cx - fw / 2 + fw * 0.45, fy - fh / 2 + 38],
-                            radius=10, fill=mix((26, 38, 56), accent, 0.75))
+                             cx - fw / 2 + fw * 0.45, fy - fh / 2 + 38 * s],
+                            radius=max(1, int(10 * s)), fill=mix((26, 38, 56), accent, 0.75))
         if label:
             f = fit_font(d, "mono_bold", label, fw - 24, 30)
             d.text((cx, fy + 22), label, font=f, fill=(10, 16, 22), anchor="mm")
