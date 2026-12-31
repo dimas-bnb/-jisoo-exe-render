@@ -1,9 +1,16 @@
 # JisooExe Render
 
-Repo render video IT vertikal 60 detik (1080×1920, gaya JisooExe: panel
-gelap, aksen hijau, hook besar, caption kelompok kata, watermark tengah
-transparan 30%) di **GitHub Actions** — gratis untuk repo publik, tanpa
-Remotion, cukup Python + Pillow + ffmpeg.
+Repo render video IT vertikal 60 detik (1080×1920) di **GitHub
+Actions** — gratis untuk repo publik, tanpa Remotion/Blender, cukup
+Python + Pillow + ffmpeg.
+
+Gaya resmi (default): **motion-graphic diorama teknis 2.5D** —
+background grid blueprint gelap, laptop di atas lempengan berwarna,
+chip progres tahap di atas, aksen warna per adegan, objek
+panel/kubus/folder/server/HP yang slide/pop-in, label teknis
+monospace, caption karaoke pill hitam (kata aktif putih, berikutnya
+abu), watermark tengah transparan 30%. Gaya lama panel gelap tetap
+bisa dipilih dengan `"gaya": "panel"`.
 
 Fork repo ini, tulis satu file JSON + audio narasi per adegan, push,
 lalu unduh MP4 dari artifact Actions. Selesai.
@@ -35,18 +42,26 @@ artifact bukan sukses).
 {
   "judul": "Password Lu Mungkin Sudah Bocor",
   "hook": "Password lu bocor?",
+  "gaya": "diorama",
   "watermark": "@JisooExe",
   "musik": true,
+  "tahap": [
+    {"nama": "PASSWORD", "aksen": "hijau"},
+    {"nama": "OTP", "aksen": "kuning"},
+    {"nama": "BACKUP", "aksen": "biru"}
+  ],
   "adegan": [
     {
       "narasi": "Kalimat persis yang dibacakan di adegan ini.",
       "caption": "Teks caption di layar (boleh lebih pendek dari narasi)",
       "audio": "assets/video-010/adegan-01.mp3",
-      "visual": {
-        "tipe": "panel",
-        "judul": "Cek kebocoran (contoh)",
-        "baris": ["email@contoh.id", "3 kebocoran ditemukan"]
-      }
+      "tahap": 0,
+      "label": "PASSWORD",
+      "visual": {"judul": "cek", "baris": ["email@contoh.id", "3 kebocoran (contoh)"]},
+      "objek": [
+        {"tipe": "kubus", "label": "****"},
+        {"tipe": "panel", "label": "12+ KARAKTER"}
+      ]
     }
   ]
 }
@@ -55,7 +70,9 @@ artifact bukan sukses).
 | Field | Wajib | Keterangan |
 |---|---|---|
 | `judul` | ya | Judul video (untuk log; tidak tampil di layar) |
-| `hook` | tidak | Teks besar di atas, ≤6 kata. Default: `judul` |
+| `hook` | tidak | Teks besar di adegan pertama (±3 detik), ≤6 kata |
+| `gaya` | tidak | `diorama` (default, gaya resmi) \| `panel` (gaya lama) |
+| `tahap` | tidak | Chip progres: daftar nama atau `{nama, aksen}`. Default diturunkan dari adegan |
 | `watermark` | tidak | Teks tengah frame opacity 30%. Default `@JisooExe`; `""` untuk mematikan |
 | `musik` | tidak | Musik synth rendah di bawah narasi. Default `true` |
 | `contoh` | tidak | `true` hanya untuk job tes tanpa audio |
@@ -63,13 +80,21 @@ artifact bukan sukses).
 | `adegan[].caption` | tidak | Caption layar bila beda dari narasi |
 | `adegan[].audio` | ya* | Path MP3 relatif root repo. *Wajib untuk job nyata |
 | `adegan[].durasi_detik` | tidak | Hanya untuk adegan contoh tanpa audio |
-| `adegan[].visual.tipe` | tidak | `panel` \| `kartu` \| `daftar` \| `terminal` |
-| `adegan[].visual.judul` | tidak | Judul panel visual |
-| `adegan[].visual.baris` | tidak | Baris teks visual (maks. 7 tampil) |
+| `adegan[].tahap` | tidak | Indeks chip progres (0-based) atau nama tahap. Default: urutan adegan |
+| `adegan[].aksen` | tidak | Warna aksen adegan: nama (`hijau`/`kuning`/`biru`/`ungu`/`oranye`/`pink`/`merah`) atau hex `#rrggbb`. Default: aksen tahap |
+| `adegan[].label` | tidak | Label teknis monospace di atas laptop. Default: nama tahap |
+| `adegan[].objek` | tidak | Maks. 4 objek `{tipe, label, baris}`; tipe `panel` \| `kubus` \| `folder` \| `server` \| `hp` \| `daftar` \| `terminal` \| `kartu`. Default diturunkan dari `visual` |
+| `adegan[].visual.judul` | tidak | Judul/label layar laptop |
+| `adegan[].visual.baris` | tidak | Baris teks di layar laptop, muncul bertahap (maks. 4 tampil) |
 
 Durasi tiap adegan **diukur dari file audionya** (ffprobe), visual dan
-caption mengikuti audio — bukan sebaliknya. Caption tampil per kelompok
-±4 kata dengan durasi proporsional jumlah kata.
+caption mengikuti audio — bukan sebaliknya. Caption karaoke tampil per
+chunk ±6 kata; kata aktif putih terang, kata berikutnya abu, timing
+proporsional panjang kata dalam durasi adegan. Objek masuk
+slide/pop-in bertahap dan naik-turun ringan (bobbing).
+
+Job lama tanpa field baru tetap jalan: chip, aksen, label, dan objek
+diturunkan otomatis dari `visual` tiap adegan.
 
 Patokan naskah: ±130 kata narasi ≈ 60 detik pada kecepatan TTS umum
 (ukur kecepatan voice kamu sendiri; jangan menebak durasi).
@@ -98,7 +123,7 @@ Patokan naskah: ±130 kata narasi ≈ 60 detik pada kecepatan TTS umum
 ├── .github/workflows/render.yml   # workflow Actions (push jobs/** + manual)
 ├── renderer/render.py             # renderer Python+Pillow+ffmpeg
 ├── jobs/
-│   └── contoh.json                # job tes 3 adegan ±6 detik, tanpa audio
+│   └── contoh.json                # job tes gaya diorama 3 tahap 15 detik, tanpa audio
 ├── assets/                        # MP3 narasi per adegan: assets/<job>/adegan-XX.mp3
 ├── skills/
 │   └── github_actions_narrated_video/SKILL.md   # skill untuk agent AI

@@ -1,6 +1,6 @@
 ---
 name: github_actions_narrated_video
-description: Produce a narrated vertical Short (1080x1920, ~60s) from a finished scene-format script by rendering on GitHub Actions with the jisoo-exe-render repo (Python+Pillow+ffmpeg, per-scene JSON job + per-scene MP3 narration). TTS is generated outside Actions and measured first; visuals follow the audio. Use whenever the owner sends a finished script to render, asks to set up this render pipeline, or asks about voice/TTS budgeting for these videos. This skill does NOT write or repeatedly regenerate scripts with an LLM, and does NOT clip existing long videos.
+description: Produce a narrated vertical Short (1080x1920, ~60s) in the official diorama motion-graphic style from a finished scene-format script by rendering on GitHub Actions with the jisoo-exe-render repo (Python+Pillow+ffmpeg, per-scene JSON job + per-scene MP3 narration). TTS is generated outside Actions and measured first; visuals follow the audio. Use whenever the owner sends a finished script to render, asks to set up this render pipeline, or asks about voice/TTS budgeting for these videos. This skill does NOT write or repeatedly regenerate scripts with an LLM, and does NOT clip existing long videos.
 ---
 
 # GitHub Actions Narrated Video (jisoo-exe-render)
@@ -81,20 +81,36 @@ owner's narration to hit a duration without their say.
 {
   "judul": "Password Lu Mungkin Sudah Bocor",
   "hook": "Password lu bocor?",
+  "gaya": "diorama",
   "watermark": "@JisooExe",
   "musik": true,
+  "tahap": [{"nama": "PASSWORD", "aksen": "hijau"},
+            {"nama": "OTP", "aksen": "kuning"}],
   "adegan": [
     {
       "narasi": "Kalimat persis yang dibacakan.",
       "caption": "Caption layar, boleh lebih pendek",
       "audio": "assets/video-010/adegan-01.mp3",
-      "visual": {"tipe": "panel", "judul": "Contoh", "baris": ["baris 1", "baris 2"]}
+      "tahap": 0,
+      "label": "PASSWORD",
+      "visual": {"judul": "cek", "baris": ["email@contoh.id", "3 kebocoran (contoh)"]},
+      "objek": [{"tipe": "kubus", "label": "****"},
+                {"tipe": "panel", "label": "12+ KARAKTER"}]
     }
   ]
 }
 ```
 
-- `visual.tipe`: `panel` | `kartu` | `daftar` (checklist) | `terminal`.
+- Official style is **diorama** (default): dark blueprint grid, laptop
+  on colored slabs, progress chips from `tahap`, per-scene accent
+  (`aksen`: color name or `#rrggbb`), monospace technical `label`,
+  slide/pop-in objects, karaoke caption pill. `"gaya": "panel"` is the
+  legacy style, only when the owner asks.
+- `objek[].tipe`: `panel` | `kubus` | `folder` | `server` | `hp` |
+  `daftar` | `terminal` | `kartu` (max 4 per scene, short labels).
+  `visual.baris` lines appear progressively on the laptop screen.
+- Old jobs without the new fields still render: chips, accents,
+  labels, and objects are derived from each scene's `visual`.
 - On-screen data is invented and labeled example: emails, IPs, keys,
   names, numbers — never anyone's real data.
 - Every referenced audio file exists with the exact filename (Linux is
@@ -127,9 +143,15 @@ owner's narration to hit a duration without their say.
   text; longest on-screen text not clipped by edges or Shorts UI
   (keep captions out of the bottom ~15%).
 - Audio: loudness ~-14 LUFS, music continuous under narration, final
-  line completes before the clip ends. State the check basis honestly
-  (levels/timing vs full listen vs transcript) and name the risky
-  words for the owner to listen to once. A transcript is not a listen.
+  line completes before the clip ends.
+- **Transcribe the final MP4 with Whisper before upload** (e.g.
+  faster-whisper, small model, CPU int8) and scan the transcript
+  against the script: misheard words are listen-check candidates, not
+  verdicts — accented TTS makes loanwords/brand names the usual
+  suspects. Fix a genuinely mispronounced scene by regenerating that
+  scene's TTS alone, then re-render and re-transcribe. State the check
+  basis honestly (levels/timing vs transcript vs full listen) and name
+  the risky words for the owner. A transcript is not a listen.
 - Compare final duration/dimensions/size against target; report any
   difference instead of padding or silently re-rendering slower.
 
