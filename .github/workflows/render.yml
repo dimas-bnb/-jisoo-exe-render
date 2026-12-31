@@ -75,7 +75,7 @@ jobs:
         run: |
           set -euo pipefail
           for mp4 in out/*.mp4; do
-            read -r w h codec <<<"$(ffprobe -v error -select_streams v:0 \
+            read -r codec w h <<<"$(ffprobe -v error -select_streams v:0 \
               -show_entries stream=width,height,codec_name \
               -of csv=p=0 "$mp4" | tr ',' ' ')"
             echo "$mp4: ${w}x${h} $codec"
