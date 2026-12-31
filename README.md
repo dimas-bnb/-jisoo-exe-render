@@ -125,7 +125,7 @@ Patokan naskah: ±130 kata narasi ≈ 60 detik pada kecepatan TTS umum
 ├── jobs/
 │   └── contoh.json                # job tes gaya diorama 3 tahap 15 detik, tanpa audio
 ├── assets/                        # MP3 narasi per adegan: assets/<job>/adegan-XX.mp3
-├── skills/                        # 12 skill untuk agent AI (daftar di bawah)
+├── skills/                        # 14 skill untuk agent AI (daftar di bawah)
 └── out/                           # hasil render lokal (tidak di-commit)
 ```
 
@@ -143,7 +143,7 @@ ffprobe out/contoh.mp4
 
 ## Skill untuk agent
 
-Folder `skills/` berisi 12 playbook untuk agent AI. Salin folder skill
+Folder `skills/` berisi 14 playbook untuk agent AI. Salin folder skill
 yang kamu butuhkan ke tempat skill agent kamu, atau tunjuk agent
 membaca file `SKILL.md`-nya sebelum bekerja. Semua versi di repo ini
 sudah digenerikkan (tanpa akun/nama pribadi) — sesuaikan aturan mainnya
@@ -162,6 +162,8 @@ dengan channel dan persetujuanmu sendiri.
 | `social_publishing_session_preflight` | Preflight posting terjadwal: brief live, sesi login, egress, kuota submit, verifikasi perangkat, audit duplikat |
 | `social_performance_baseline_audit` | Audit performa akun reach kecil: baseline terkontaminasi, denominator rate, geografi audiens |
 | `agent_bounty_quota_submissions` | Sweep bounty agent: verifikasi scope limit/kuota, ranking hadiah-deadline, self-test, secret hygiene bundle |
+| `blender-diorama-3d` | Jalur upgrade 3D asli di Blender untuk diorama Shorts: fase bergate + bukti render + pengukuran (adaptasi prinsip blender-game-skills, MIT) |
+| `animation-motion-principles` | Prinsip motion graphic explainer: beat sync narasi, easing/anticipation, caption karaoke, QA dua gate (tulisan sendiri) |
 | `trading_competition_bot_reliability` | Bot kompetisi trading yang tahan VM/proxy restart: pacing target, cap risiko, rekonsiliasi API |
 
 Catatan: `ai-antigravity-clipping-skill` dan `muse-video` menyebut
