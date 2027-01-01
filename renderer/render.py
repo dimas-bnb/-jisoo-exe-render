@@ -657,7 +657,7 @@ def synth_music(path, duration):
     expr = ("0.16*(0.75+0.25*sin(2*PI*0.08*t))*"
             "(sin(2*PI*110*t)+sin(2*PI*164.81*t)+sin(2*PI*220*t)"
             "+sin(2*PI*261.63*t))/4")
-    run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi",
+    run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "lavfi",
          "-i", f"aevalsrc='{expr}':s=48000:d={duration:.3f}",
          "-af", f"afade=t=in:d=0.8,afade=t=out:st={max(0.0, duration - 1.2):.3f}:d=1.2",
          "-ac", "2", str(path)])
@@ -697,17 +697,17 @@ def build(job_path, out_path):
         for i, (_, dur, audio) in enumerate(plan):
             part = td / f"audio-{i:02d}.wav"
             if audio:
-                run(["ffmpeg", "-y", "-v", "error", "-i", str(audio),
+                run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", str(audio),
                      "-ar", "48000", "-ac", "2", str(part)])
             else:
-                run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi",
+                run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "lavfi",
                      "-i", "anullsrc=r=48000:cl=stereo",
                      "-t", f"{dur:.3f}", str(part)])
             parts.append(part)
         (td / "audio.txt").write_text(
             "".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
         narration = td / "narasi.wav"
-        run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0",
+        run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "concat", "-safe", "0",
              "-i", str(td / "audio.txt"), "-c", "copy", str(narration)])
 
         mixed = narration
@@ -715,13 +715,13 @@ def build(job_path, out_path):
             music = td / "musik.wav"
             synth_music(music, total)
             mixed = td / "campuran.wav"
-            run(["ffmpeg", "-y", "-v", "error", "-i", str(narration),
+            run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", str(narration),
                  "-i", str(music), "-filter_complex",
                  "[0:a][1:a]amix=inputs=2:duration=first:weights=1 0.35[a]",
                  "-map", "[a]", "-ar", "48000", "-ac", "2", str(mixed)])
 
         # Loudnorm dua pass ke -14 LUFS, true peak <= -1.5 dBTP.
-        r = run(["ffmpeg", "-i", str(mixed), "-af",
+        r = run(["ffmpeg", "-nostdin", "-i", str(mixed), "-af",
                  "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
                  "-f", "null", "-"])
         start = r.stderr.rindex("{", 0, r.stderr.index('"input_i"'))
@@ -738,12 +738,12 @@ def build(job_path, out_path):
                 f":offset={stats['target_offset']}:linear=true"
             )
         final_audio = td / "final.wav"
-        run(["ffmpeg", "-y", "-v", "error", "-i", str(mixed),
+        run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-i", str(mixed),
              "-af", loud, "-ar", "48000", "-ac", "2", str(final_audio)])
 
         # Encode: frame digambar per-frame lalu di-pipe ke ffmpeg.
         out_path.parent.mkdir(parents=True, exist_ok=True)
-        cmd = ["ffmpeg", "-y", "-v", "error",
+        cmd = ["ffmpeg", "-nostdin", "-y", "-v", "error",
                "-f", "rawvideo", "-pix_fmt", "rgb24",
                "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                "-i", str(final_audio),
